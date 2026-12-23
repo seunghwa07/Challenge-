@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Apex Fortress">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="/icon-192.png?v=2">
+<title>Apex Fortress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- ⚡ 글꼴 요청 2개를 1개로 합치고, 화면을 막지 않게 불러와요 (글꼴이 오기 전엔 기본 글꼴로 먼저 보여 줘요) -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@400;700;900&family=Cinzel:wght@600;700&family=Nanum+Myeongjo:wght@700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@400;700;900&family=Cinzel:wght@600;700&family=Nanum+Myeongjo:wght@700;800&display=swap"></noscript>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ===== 로딩 화면: 앱을 열면 가장 먼저 그려져요 (스타일·글꼴·스크립트·서버 연결을 기다리는 동안) ===== -->
+<style>
+#boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);background:radial-gradient(ellipse at 50% 120%,#3a1258 0%,#140a2e 45%,#05040d 100%);color:#fff;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden;transition:opacity .55s ease,transform .55s ease}
+#boot.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#boot::before{content:"";position:absolute;left:-50%;right:-50%;bottom:-10%;height:46%;background:linear-gradient(rgba(255,90,216,.55) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(77,210,255,.45) 1px,transparent 1px) 0 0/60px 100%;transform:perspective(320px) rotateX(62deg);transform-origin:50% 0;animation:bgrid 1.6s linear infinite;mask-image:linear-gradient(transparent,#000 40%);-webkit-mask-image:linear-gradient(transparent,#000 40%)}
+@keyframes bgrid{to{background-position:0 34px,0 0}}
+#boot .bsun{position:absolute;top:12%;width:min(34vh,260px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#ffd23f,#ff5ad8 70%);opacity:.22;filter:blur(1px);-webkit-mask:repeating-linear-gradient(#000 0 10px,transparent 10px 14px);mask:repeating-linear-gradient(#000 0 10px,transparent 10px 14px)}
+#boot .blogo{position:relative;font:700 clamp(30px,8.5vh,70px)/1 'Chakra Petch','Noto Sans KR',sans-serif;letter-spacing:.14em;text-align:center;color:#eafcff;text-shadow:0 0 10px #4dd2ff,0 0 28px #4dd2ff,0 0 60px rgba(255,90,216,.6)}
+#boot .blogo span{display:inline-block;opacity:0;transform:translateY(14px);animation:bl .5s cubic-bezier(.2,1.5,.4,1) forwards}
+#boot .blogo i{font-style:normal;color:#ff5ad8;text-shadow:0 0 10px #ff5ad8,0 0 30px #ff5ad8}
+@keyframes bl{to{opacity:1;transform:none}}
+#boot .bsub{font-size:clamp(11px,2vh,14px);letter-spacing:.42em;color:#9fb0e0;opacity:0;animation:bl .6s .9s forwards}
+#boot canvas{width:min(560px,86vw);height:clamp(70px,16vh,130px)}
+#boot .bbar{position:relative;width:min(420px,76vw);height:12px;background:rgba(255,255,255,.08);border:1px solid rgba(77,210,255,.5);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+#boot .bbar i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#4dd2ff,#ff5ad8);box-shadow:0 0 14px #4dd2ff;transition:width .35s ease}
+#boot .bbar i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.25) 0 6px,transparent 6px 12px);animation:bstripe .6s linear infinite}
+@keyframes bstripe{to{background-position:17px 0}}
+#boot .binfo{display:flex;justify-content:space-between;width:min(420px,76vw);font:700 12px 'Noto Sans KR',sans-serif;color:#c9d3f2}
+#boot .binfo b{font-family:'Chakra Petch',monospace;color:#4dd2ff}
+#boot .btip{min-height:1.4em;font-size:clamp(11px,2vh,13.5px);color:#d8cfe6;text-align:center;padding:0 16px;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){#boot::before,#boot .bbar i::after{animation:none}#boot .blogo span{animation-duration:.01s}}
+</style>
+<div id="boot" role="status" aria-live="polite" aria-label="게임을 불러오는 중">
+  <div class="bsun"></div>
+  <div class="blogo" id="blogo">APEX <i>FORTRESS</i></div>
+  <div class="bsub">TURN · BASED · TANK · BATTLE</div>
+  <canvas id="bcv" width="1120" height="260"></canvas>
+  <div class="bbar"><i id="bfill"></i></div>
+  <div class="binfo"><span id="bstat">게임을 불러오는 중…</span><b id="bpct">0%</b></div>
+  <div class="btip" id="btip"></div>
+</div>
+<script>
+(() => {   // 로딩 화면: 진행 단계(파일 → 글꼴 → 서버)마다 바가 차고, 다 되면 사라져요 · 서버가 늦게 깨어나도 몇 초 뒤엔 그냥 열려요
+  const $b = id => document.getElementById(id), t0 = performance.now(), MIN = 1500;
+  const logo = $b('blogo'); let d = 0;   // 글자가 하나씩 튀어 올라요
+  logo.innerHTML = logo.innerHTML.replace(/(<i>)?([^<]+)(<\/i>)?/g, (m, a, txt, c) => (a || '') + [...txt].map(ch => ch === ' ' ? ' ' : `<span style="animation-delay:${(d++ * .05).toFixed(2)}s">${ch}</span>`).join('') + (c || ''));
+  const TIPS = ['💨 바람의 방향과 세기를 보고 각도와 파워를 맞춰 보세요', '⛽ 이동하면 연료가 줄어요 · 자리 잡기도 전략이에요', '📖 처음이라면 튜토리얼부터 해 보세요', '⚠️ 시스템:오류 모드에서는 탄 두 장을 융합해 쏴요', '🌌 코스믹 모드에서는 블랙홀이 포탄을 휘게 해요', '🌋 자연재해 모드에서는 지형이 계속 바뀌어요', '🎁 증강은 하나만 골라요 · 내 탱크와 맞는 걸 고르세요'];
+  let ti = Math.random() * TIPS.length | 0; const tip = $b('btip'), nextTip = () => { tip.style.opacity = 0; setTimeout(() => { tip.textContent = TIPS[ti++ % TIPS.length]; tip.style.opacity = 1; }, 300); };
+  tip.textContent = TIPS[ti++ % TIPS.length]; const tipT = setInterval(nextTip, 2800);
+  const steps = { html: .2, files: .45, fonts: .15, net: .2 }, done = new Set(['html']), MSG = { files: '리소스 불러오는 중…', fonts: '글꼴 준비 중…', net: '서버에 연결하는 중…' };
+  let shown = 0, closed = false;
+  const prog = () => [...done].reduce((t, k) => t + steps[k], 0);
+  const paint = () => { const p = Math.min(1, prog()); $b('bfill').style.width = (p * 100).toFixed(0) + '%'; $b('bpct').textContent = Math.round(p * 100) + '%'; const nx = ['files', 'fonts', 'net'].find(k => !done.has(k)); $b('bstat').textContent = nx ? MSG[nx] : '준비 완료!'; };
+  const close = () => { if (closed) return; closed = true; done.add('files'); done.add('fonts'); done.add('net'); paint();
+    setTimeout(() => { const b = $b('boot'); if (!b) return; b.classList.add('out'); clearInterval(tipT); setTimeout(() => { b.remove(); cancelAnimationFrame(raf); }, 600); }, Math.max(250, MIN - (performance.now() - t0))); };
+  const step = k => { if (done.has(k)) return; done.add(k); paint(); if (done.size === 4) close(); };
+  window.BOOT = { step, close };
+  addEventListener('load', () => { step('files'); setTimeout(() => step('net'), 3500); });   // 서버가 잠에서 깨는 중이면 3.5초만 기다리고 열어요 (연결 상태는 메뉴에 계속 보여요)
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => step('fonts'));
+  setTimeout(close, 12000);   // 무슨 일이 있어도 12초 뒤엔 열려요
+  paint();
+  // 아래 그림: 네온 언덕을 굴러가는 탱크가 포탄을 쏘고, 맞은 자리에서 불꽃이 튀어요
+  const cv = $b('bcv'), c = cv.getContext('2d'), W = cv.width, H = cv.height; let raf = 0, shot = null, sparks = [];
+  const hill = (x, t) => H * .74 + Math.sin((x + t * 90) / 120) * 16 + Math.sin((x + t * 90) / 47) * 6;
+  const frame = now => {
+    const t = (now - t0) / 1000; c.clearRect(0, 0, W, H);
+    c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 8) c.lineTo(x, hill(x, t)); c.lineTo(W, H); c.closePath();
+    const g = c.createLinearGradient(0, H * .6, 0, H); g.addColorStop(0, 'rgba(90,29,110,.85)'); g.addColorStop(1, 'rgba(20,8,31,0)'); c.fillStyle = g; c.fill();
+    c.strokeStyle = '#ff5ad8'; c.lineWidth = 3; c.shadowColor = '#ff5ad8'; c.shadowBlur = 12; c.beginPath(); for (let x = 0; x <= W; x += 8) x ? c.lineTo(x, hill(x, t)) : c.moveTo(x, hill(x, t)); c.stroke(); c.shadowBlur = 0;
+    const tx = W * .26, ty = hill(tx, t), sl = Math.atan2(hill(tx + 10, t) - hill(tx - 10, t), 20), aim = -.62 + Math.sin(t * 1.3) * .08;
+    c.save(); c.translate(tx, ty); c.rotate(sl);
+    c.fillStyle = '#0c0f19'; c.strokeStyle = '#4dd2ff'; c.lineWidth = 2.5; c.shadowColor = '#4dd2ff'; c.shadowBlur = 10;
+    c.beginPath(); c.roundRect ? c.roundRect(-30, -12, 60, 12, 6) : c.rect(-30, -12, 60, 12); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-24, -12); c.lineTo(-20, -22); c.lineTo(20, -22); c.lineTo(28, -12); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-12, -22); c.lineTo(-8, -32); c.lineTo(8, -32); c.lineTo(12, -22); c.closePath(); c.fill(); c.stroke();
+    c.save(); c.translate(4, -27); c.rotate(aim - sl); c.fillStyle = '#4dd2ff'; c.fillRect(0, -2.5, 32, 5); c.restore();
+    c.shadowBlur = 0; for (let k = -2; k <= 2; k++) { c.fillStyle = '#4dd2ff'; c.beginPath(); c.arc(k * 11, -6, 2.2, 0, 7); c.fill(); }
+    c.restore();
+    if (!shot && (t % 2.2) < .03) { const a = aim, sp = 560; shot = { x: tx + Math.cos(a) * 40, y: ty - 30 + Math.sin(a) * 40, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, last: now, trail: [] }; }
+    if (shot) {
+      const dt = Math.min(.05, (now - shot.last) / 1000); shot.last = now; shot.vy += 520 * dt; shot.x += shot.vx * dt; shot.y += shot.vy * dt; shot.trail.push([shot.x, shot.y]); if (shot.trail.length > 18) shot.trail.shift();
+      c.lineCap = 'round'; shot.trail.forEach((p, k) => { const q = shot.trail[k - 1]; if (!q) return; c.strokeStyle = `rgba(255,210,63,${k / shot.trail.length})`; c.lineWidth = 1 + k / 4; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(p[0], p[1]); c.stroke(); });
+      c.fillStyle = '#fff'; c.shadowColor = '#ffd23f'; c.shadowBlur = 14; c.beginPath(); c.arc(shot.x, shot.y, 5, 0, 7); c.fill(); c.shadowBlur = 0;
+      if (shot.y >= hill(shot.x, t) || shot.x > W) { for (let k = 0; k < 26; k++) { const a = Math.random() * Math.PI, v = 80 + Math.random() * 220; sparks.push({ x: shot.x, y: hill(shot.x, t), vx: Math.cos(a) * v * (Math.random() < .5 ? 1 : -1), vy: -Math.sin(a) * v, l: 1, c: Math.random() < .5 ? '#ffd23f' : '#ff5ad8' }); } shot = null; }
+    }
+    sparks = sparks.filter(p => p.l > 0); sparks.forEach(p => { p.x += p.vx / 60; p.y += p.vy / 60; p.vy += 8; p.l -= .025; c.globalAlpha = p.l; c.fillStyle = p.c; c.fillRect(p.x - 2, p.y - 2, 4, 4); }); c.globalAlpha = 1;
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+})();
+</script>
+
+<div id="festhof" hidden role="dialog" aria-modal="true" aria-label="역대 우승자"><div class="festbox"><b>🏆 역대 우승자</b><ol id="festlist"></ol><button type="button" id="festclose">닫기</button></div></div>
+<div id="menu">
+<div id="fest"><b>⚡ 챌린지 리그</b><span id="festmsg">서버에 연결하는 중이에요...</span><button class="festhofbtn" type="button">🏆 역대 우승자</button></div>
+<div id="home">
+  <!-- 상단: 서버 / 타이틀 / 방 코드로 참가 -->
+  <div id="top">
+    <div id="srv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg>서버<input id="url" class="mono" placeholder="https://내서버.onrender.com" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <div id="ttl">APEX FORTRESS</div>
+    <button id="theme" class="chip" hidden>☀️ 라이트</button>
+    <div style="justify-self:end;display:flex;align-items:center;gap:8px"><button class="tierbtn tutb" id="tuth" title="처음이라면 여기부터! 연습판에서 조작을 배워요">📖 튜토리얼</button><button class="setbtn" id="seth" title="설정" aria-label="설정">⚙️</button><div id="jbox"><span>방 코드</span><input id="code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off"><button id="join">참가</button></div></div>
+  </div>
+
+  <!-- 본문 -->
+  <div style="flex:1;min-height:0;display:flex;gap:24px">
+    <div id="lcol">
+      <button type="button" id="lgjoin"><i aria-hidden="true">⚡</i><span><b>챌린지 리그</b><small>최대 10명, 5라운드 1:1 대결 (팀전 가능) · 폭탄 돌리기는 최대 5명</small></span><em>바로 참가</em></button>
+      <div id="mtabs" role="tablist" aria-label="게임 종류">
+        <button id="tmulti" role="tab" data-t="multi" style="--c:#5dffb0"><i>🌐</i><span><b>멀티</b><small>다른 사람과 온라인 대전</small></span></button>
+        <button id="tai" role="tab" data-t="ai" style="--c:#4dd2ff"><i>🤖</i><span><b>AI</b><small>AI와 개인전</small></span></button>
+        <button id="tsolo" role="tab" data-t="solo" style="--c:#ffd23f"><i>🗺️</i><span><b>솔로</b><small>웨이브 서바이벌</small></span></button>
+      </div>
+      <div id="pmulti" class="mpan">
+        <div class="hd"><span class="bar" style="background:#5dffb0;align-self:center"></span><span class="sec">열린 방</span><span id="rcnt" class="cp" style="font-size:20px;font-weight:700;color:#5dffb0"></span><span class="hsub">카드를 눌러 참가하거나, 오른쪽 위에 방 코드를 입력하세요</span></div>
+        <div id="rooms"></div>
+      </div>
+      <div id="pai" class="mpan" hidden>
+        <div class="hd"><span class="bar" style="background:#4dd2ff;align-self:center"></span><span class="sec">AI 대전</span><span class="hsub">AI와 마지막 한 명이 될 때까지 · 대기실에서 AI마다 난이도와 탱크를 바꿀 수 있어요</span></div>
+        <div class="box pbox">
+          <div class="ssec" id="sdrow"><h4>AI 난이도</h4><div class="sdiff" id="sdiff"></div><p id="sddesc" class="sddesc"></p></div>
+          <div class="ssec" id="scrow"><h4>상대 AI 수</h4><div class="cnt" id="scnt"></div></div>
+          <div class="sinfo" id="sinfo"></div>
+        </div>
+      </div>
+<div id="psolo" class="mpan" hidden>
+        <div class="hd"><span class="bar" style="background:#ffd23f;align-self:center"></span><span class="sec">솔로 모드</span><span class="hsub">혼자서 도전해요 · 난이도와 AI 수는 진행에 맞춰 자동으로 정해져요</span></div>
+        <div class="smodes2" role="radiogroup" aria-label="솔로 모드">
+          
+          <button id="swave" class="smode2" role="radio" style="--c:#5dffb0"><em class="chk">✔</em><i>🌊</i><b>웨이브 서바이벌</b><p>AI를 모두 쓰러뜨리면 다음 웨이브! 점점 늘고 강해지는 AI를 내 탱크가 파괴될 때까지 버텨요.</p><ul><li>📈 AI가 점점 늘고 강해져요</li><li>🧬 웨이브마다 증강 이어받기</li><li>🏁 몇 웨이브까지 버티나 도전</li><li>💥 파괴되면 끝</li></ul></button>
+        </div>
+      </div>
+    </div>
+
+    <div style="width:420px;flex:none;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:12px"><span class="bar" style="background:#4dd2ff"></span><span class="sec">내 프로필</span></div>
+      <div class="pc">
+        <div id="pvBanner"></div>
+        <div class="ptag"><span class="cp pp">P1</span><span class="me">나</span></div>
+        
+        <div class="blob"></div>
+        <canvas class="tkc" data-k="basic" data-c="#3d8bff" width="304" height="208" style="width:150px;height:103px"></canvas>
+        <div class="pvrow"><div id="pvIcon"></div><div><b id="pvName"></b><span id="pvBn"></span></div></div>
+      </div>
+      <div class="box" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">
+        <div class="nick"><input id="name" maxlength="8" placeholder="닉네임 (최대 8자)"><button id="dice" aria-label="랜덤 닉네임">🎲</button></div>
+        <div id="avs" class="pick"></div>
+        <select id="icon" hidden></select>
+        <div id="bns" class="pick"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단: 상태 + 방 만들기 -->
+  <div style="height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 0 0 4px">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffb15c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg>
+      <span id="conn"></span><span id="msg"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      
+      <button id="solo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"></rect><path d="M12 8V4.5M9 13.5h.01M15 13.5h.01M9.5 16.5h5"></path></svg><span id="sologo">시작</span></button>
+      <button id="create"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg>방 만들기</button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="room" hidden>
+<form id="festform" hidden novalidate><div class="festbox"><b>학번과 이름을 입력해 주세요</b><input id="festno" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="학번" aria-label="학번"><input id="festnick" maxlength="6" autocomplete="off" placeholder="이름" aria-label="이름"><span id="festerr" role="alert"></span><button>입력 완료</button></div></form>
+<div id="lobby">
+  <div id="mpop" hidden><div class="mpb"><button class="mx" aria-label="닫기">✕</button><h3>🎮 게임 모드</h3><div class="mps" id="mps">함께 할 규칙을 골라요 · 방장만 바꿀 수 있어요</div>
+      <div class="mg"><h4>🎯 기본</h4><div class="mgr">
+        <button id="mffa" role="tab" title="마지막 한 명이 이겨요"><span class="mi">🎯</span><span class="mt"><b>개인전</b><small>모두가 서로의 적</small></span></button>
+        <button id="mteam" role="tab" title="같은 팀은 맞혀도 피해가 없어요"><span class="mi">⚔️</span><span class="mt"><b>팀전</b><small>A팀 vs B팀</small></span></button>
+        <button id="mbo3" role="tab" title="이기면 1세트 승리 · 먼저 3세트를 이기면 최종 승리"><span class="mi">🏅</span><span class="mt"><b>BO5</b><small>3세트 선승</small></span></button>
+        <button id="mmirror" role="tab" title="2명 전용 · 둘 다 같은 탱크 · 증강은 같은 후보에서 번갈아 가져가요"><span class="mi">🪞</span><span class="mt"><b>미러전</b><small>2인 · 같은 탱크 · 드래프트</small></span></button>
+        <button id="mbanpick" role="tab" title="2명 전용 · 세트마다 상대가 쓸 탱크 하나를 금지 · 먼저 3세트를 이기면 최종 승리"><span class="mi">🚫</span><span class="mt"><b>BO5 밴픽</b><small>2인 · 탱크 금지 · 3세트 선승</small></span></button>
+        <button id="msquad" role="tab" title="탱크 2~3개를 편성 · 파괴되면 남은 탱크로 이어 싸워요 · 모두 파괴되면 탈락 · 공통 증강만 이어져요"><span class="mi">🎴</span><span class="mt"><b>드래프트</b><small>탱크 2~3개 · 이어 싸우기</small></span></button>
+      </div></div>
+      <div class="mg"><h4>⚡ 특수 규칙</h4><div class="mgr">
+        <button id="mesc" role="tab" title="어떤 탄이 나갈지는 발사 순간에 정해져요"><span class="mi">🎲</span><span class="mt"><b>에스컬레이션</b><small>쏠 때마다 랜덤 포탄</small></span></button>
+        <button id="mlaser" role="tab" title="모두 레이저 탱크 · 한 방이면 끝"><span class="mi">🔦</span><span class="mt"><b>레이저</b><small>벽에 튕기는 즉사 빔</small></span></button>
+        <button id="msniper" role="tab" title="모두 스나이퍼 탱크 · 한 방 한 방이 묵직해요"><span class="mi">🔭</span><span class="mt"><b>스나이퍼</b><small>모두 저격탄 탱크</small></span></button>
+        <button id="mbrawl" role="tab" title="20개 특성 중 골라 궁극기로 싸워요 · 처치하면 체력과 게이지 회복"><span class="mi">🥊</span><span class="mt"><b>난전</b><small>궁극기 개인전</small></span></button>
+        <button id="mcustom" role="tab" title="피해 · 체력 · 이동력 · 충전 속도에 포인트를 나눠 주고, 속성(불 · 물 · 전기 …)과 궁극기를 직접 골라요 · 처치하면 체력과 게이지 회복"><span class="mi">🎛️</span><span class="mt"><b>커스텀</b><small>능력치 · 속성 · 궁극기 직접 선택</small></span></button>
+        <button id="mbomb" role="tab" title="포탄은 피해가 없어요 · 맞히면 폭탄이 그 사람에게 · 넘겨도 심지는 이어져요 · 심지가 다 타면 든 사람이 탈락"><span class="mi">💣</span><span class="mt"><b>폭탄 돌리기</b><small>맞히면 폭탄 전달 · 터지면 탈락</small></span></button>
+        <button id="mchaos" role="tab" title="2턴마다 증강 선택 · 저주가 섞여 나와요"><span class="mi">🃏</span><span class="mt"><b>카오스</b><small>무작위 증강 · 저주</small></span></button>
+        <button id="mdisaster" role="tab" title="3차례마다 자연재해 · 중앙 토네이도 · 지진 · 화산 분출 · 유성우 · 해일"><span class="mi">🌋</span><span class="mt"><b>자연재해</b><small>토네이도 · 지진 · 화산 · 해일</small></span></button>
+        <button id="mapmode" role="tab" title="매 차례 행동력 +3 (최대 6) · 이동 1 · 사격 2 · 수리 2(차례당 1번) · 남은 행동력은 다음 차례로"><span class="mi">⚡</span><span class="mt"><b>행동력</b><small>아껴 두고 두 번 쏘기</small></span></button>
+        <button id="mglitch" role="tab" title="매 차례 무작위 탄 5개 중 2개를 골라 융합해서 쏴요 · 그 한 발만"><span class="mi">⚠️</span><span class="mt"><b>시스템:오류</b><small>탄 2개 융합 · 매 차례</small></span></button>
+        <button id="mcosmic" role="tab" title="중력이 낮은 우주 · 2차례마다 블랙홀 · 운석 · 초신성"><span class="mi">🌌</span><span class="mt"><b>코스믹</b><small>블랙홀 · 위성 · 혜성</small></span></button>
+      </div></div>
+      <div class="mg"><h4>🎉 이벤트</h4><div class="mgr">
+        <button id="mtour" role="tab" title="3~6명 · 목표 맞추기로 대진을 정하고 1:1로 겨뤄요"><span class="mi">🏆</span><span class="mt"><b>토너먼트</b><small>3~6명 · 1:1 대진</small></span></button>
+        <button id="mbull" role="tab" title="모두 같은 조건에서 3라운드 동안 목표물을 한 발씩 · 거리 합계가 가장 짧으면 우승"><span class="mi">🏹</span><span class="mt"><b>불스아이</b><small>목표물 맞추기</small></span></button>
+      </div></div>
+  </div></div>
+  <!-- 상단: 나가기 / 방 코드 / 모드 -->
+  <div style="height:56px;display:flex;align-items:center;gap:0;flex-shrink:0">
+    <button id="leave" style="flex:none;white-space:nowrap;height:48px;padding:0 18px 0 12px;display:flex;align-items:center;gap:6px;border-radius:14px;border:1px solid #3a2a4a;background:#1a1030;color:#ffb3c0;font-size:16px;font-weight:700">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      나가기
+    </button>
+    <button id="festedit" type="button">✏️ 학번 · 이름 수정</button><button class="festhofbtn" type="button">🏆 역대 우승자</button>
+    <div style="flex:none;display:flex;align-items:center;gap:12px;margin-left:20px;white-space:nowrap">
+      <span style="font-size:14px;font-weight:700;color:#a9b8de">방 코드</span>
+      <span id="rc" class="cp" style="font-weight:700;font-size:34px;letter-spacing:.14em;line-height:1;color:#fff;text-shadow:0 0 18px rgba(77,210,255,.55);padding-left:.18em"></span>
+      <button id="copy" aria-label="방 코드 복사" style="flex:none;white-space:nowrap;height:42px;padding:0 13px;display:flex;align-items:center;gap:6px;border-radius:12px;border:1px solid #2f5f7f;background:rgba(77,210,255,.1);color:#9fe6ff;font-size:15px;font-weight:700">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h8"></path></svg>
+        <span id="copyt">복사</span>
+      </button>
+      <button id="privb" title="비공개 방: 방 목록에 안 보이고, 코드를 아는 사람만 들어와요"><i>🔓</i><span>공개</span></button>
+    </div>
+    <div id="mtabs"><button id="mteamon" title="팀전: A팀 vs B팀으로 나뉘어 싸워요 (방장만 바꿀 수 있어요)" style="display:none"><i>👤</i><span>팀전 꺼짐</span></button><button id="mbtn" aria-haspopup="dialog"><span class="mi">🎯</span><span class="mt"><small>게임 모드</small><b>개인전</b><em>모두가 서로의 적</em></span><span class="chev">변경 ▾</span></button></div>
+    <button class="setbtn" id="setr" title="설정" aria-label="설정" style="margin-left:12px">⚙️</button>
+  </div>
+
+  <!-- 본문 -->
+  <div style="flex:1;min-height:0;display:flex;gap:24px;position:relative">
+    <!-- 참가자 / 팀 구성 -->
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;gap:14px">
+        <span class="bar" style="background:#5dffb0;align-self:center"></span>
+        <span id="ptitle" class="sec" style="white-space:nowrap"></span>
+        <span id="pcount" class="cp" style="font-size:20px;font-weight:700;color:#5dffb0;white-space:nowrap;flex:none"></span>
+        <span id="psub" style="font-size:14px;color:#a9b8de"></span>
+      </div>
+      <div id="cards" style="flex:1;min-height:0"></div>
+    </div>
+
+    <!-- 설정: 내 탱크 / 맵 -->
+    <div style="width:420px;flex-shrink:0;min-height:0;display:flex;flex-direction:column;gap:18px">
+      <div style="flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px"><span class="bar" style="background:#4dd2ff"></span><span class="sec">내 탱크</span><span id="tknote" style="font-size:13px;color:#a9b8de">휠로 위아래로 넘겨요</span></div>
+        <div id="tkbox"><div id="tanks" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px"></div><div id="tkfade" class="off"></div></div>
+        <div id="tdesc" style="flex:none;display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;min-height:44px"></div>
+      </div>
+      <div style="flex:none;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px"><span class="bar" style="background:#ff3df2"></span><span class="sec">맵</span><span id="mapnote" style="font-size:13px;color:#a9b8de"></span></div>
+        <div id="maps" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-height:166px;overflow-y:auto;padding-right:2px"></div>
+      </div>
+    </div>
+    <div id="vs" class="cp" hidden style="position:absolute;left:358px;top:228px;width:64px;height:64px;border-radius:50%;background:#060a1e;border:2px solid #4a5a8f;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px;color:#fff;box-shadow:0 0 24px rgba(255,255,255,.12);z-index:2;pointer-events:none">VS</div>
+  </div>
+
+  <!-- 하단: 상태 + 시작 -->
+  <div style="height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 0 0 4px">
+    <div style="display:flex;align-items:center;gap:12px;font-size:17px;color:#cfd9f5"><span id="ricon" style="display:flex"></span><span id="rmsg"></span></div>
+    <button id="readyb"><span>준비</span></button>
+    <button id="start"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg>게임 시작</button>
+  </div>
+</div>
+</div>
+
+<div id="game" hidden>
+  <canvas id="c" width="1000" height="600"></canvas>
+  <div id="kfx" hidden><canvas width="440" height="440"></canvas><b class="kl"></b><small class="kv"></small></div>
+  <div id="info"></div>
+  <div id="hpl" class="hpcol"></div><div id="hpr" class="hpcol r"></div>
+  <div id="wind" data-lv="0"><span class="wi">🌬️</span><div id="wgauge"><u class="wmid"></u><div id="wfill"></div></div><div class="wnum"><b id="wt">0</b><small>m/s</small><i id="wdir">➜</i></div><div id="tclock" hidden><span>⏱</span><b id="tcn">30</b></div></div>
+  <div id="mv" class="pad" data-l="이동"><div class="glass"></div><svg id="fuelsvg" class="fuelsvg" viewBox="0 0 230 100" preserveAspectRatio="none"><defs><linearGradient id="fg" gradientUnits="userSpaceOnUse" x1="58" y1="0" x2="172" y2="0"><stop offset="0" stop-color="#d9ff3d"/><stop offset="1" stop-color="#2ff0a0"/></linearGradient></defs><path class="ftrack" d="M 58 90 L 172 90" pathLength="100"/><path id="fuelf" d="M 58 90 L 172 90" pathLength="100" stroke="url(#fg)" stroke-dasharray="0 100"/></svg><i class="ar l"></i><i class="ar r"></i><div class="knob"></div></div>
+  <div id="rd"></div>
+  <div id="am" class="pad" data-l="조준"><div class="glass"></div><b id="amdeg">45°</b><svg class="arc" viewBox="-50 -43.3 100 86.6"><path class="orbit" d="M -27 0 A 27 27 0 0 1 27 0"/><path class="ticks" d="M37.60 -0.00L41.40 -0.00M37.48 -10.04L39.02 -10.46M33.60 -19.40L34.99 -20.20M27.44 -27.44L28.57 -28.57M19.40 -33.60L20.20 -34.99M10.04 -37.48L10.46 -39.02M0.00 -37.60L0.00 -41.40M-10.04 -37.48L-10.46 -39.02M-19.40 -33.60L-20.20 -34.99M-27.44 -27.44L-28.57 -28.57M-33.60 -19.40L-34.99 -20.20M-37.48 -10.04L-39.02 -10.46M-37.60 -0.00L-41.40 -0.00"/><circle class="dot" r="1.8"/></svg><i id="beam" class="beam"></i><div class="knob"></div></div>
+  <div id="appip" hidden></div><button id="apfix" class="apbtn" hidden title="행동력 2 · 체력 +10 · 차례당 1번"><span>🔧</span><b>수리</b><i>2</i></button><button id="apend" class="apbtn" hidden title="남은 행동력을 아끼고 차례를 넘겨요"><span>⏭</span><b>넘기기</b></button>
+  <button id="ultbtn" hidden></button>
+  <div id="hudcap" hidden></div>
+  <div id="hudbar" hidden><span>✋ 버튼을 끌어서 옮기세요</span><button type="button" id="hudbarreset">되돌리기</button><button type="button" id="hudbarok">완료</button></div>
+  <button id="fire"><svg class="fi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg><b>발사</b></button>
+  <button id="elem" hidden title="원소 바꾸기 (E)"><span class="ei">🔥</span><b>불</b><span class="ed"><i></i><i></i><i></i><i></i></span></button>
+  <button id="sup" hidden title="보급탄 사용 / 해제 (Q)"><span class="si">📦</span><b>보급탄</b><small id="supn"></small></button>
+  <button id="charge" hidden><svg class="fi" viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L10 22l9-12.5h-6z" fill="currentColor"/></svg><b>충전</b><small id="chg">0/3</small></button>
+  <div id="pw" data-l="파워 50"><div class="glass"></div><div class="pw-inner"><div class="pw-track"><div class="pw-fill" id="pwf"></div></div><div class="pw-mark" id="pwm"></div></div></div>
+  <div id="ol"></div>
+  <div id="banner"><div class="bl l"></div><div class="bp"><div class="bi"><i></i><em></em></div><div class="bt"><b></b><span></span></div></div><div class="bl r"></div></div>
+  <div id="rank" hidden></div>
+  <div id="chaos" hidden><div class="cbk"></div><div class="cp"><h3><em>🃏</em> CHAOS TIME!</h3><div class="cs"></div><div class="cg"></div></div></div>
+  <div id="spec" hidden><div id="spvs"></div><button id="spl" aria-label="이전 플레이어">‹</button><div class="sc"><b>👀 관전 중</b><span id="sct">자동 시점</span></div><button id="spr" aria-label="다음 플레이어">›</button><button id="spa">🎥 자동</button><button id="spnext" hidden>다른 경기 ▸</button><button id="splg">점수판</button><small>화면을 드래그하면 자유 시점 · 두 번 탭하면 자동으로</small></div>
+  <div id="hb"><button class="setbtn" id="setg" title="설정" aria-label="설정">⚙️</button><button id="augbtn" title="내 증강 보기">🎒 증강 <span class="ac">0</span></button><button id="tbtn" hidden>🏆 대진표</button><button id="lgbtn" hidden>📊 점수판</button></div>
+  <div id="augp" hidden></div>
+  <div id="lgbox" hidden></div>
+  <div id="fusechip" hidden></div>
+  <div id="bossbar" hidden><div class="bt"><span class="bn"></span><span class="bp"></span></div><div class="brow"><span class="be"></span><div class="bb"><s></s><i></i><u></u><span class="bh"></span></div></div></div>
+  <div id="advtk" hidden><div class="art">🔁 탱크 교체</div><div class="ars"></div><div class="arcs"></div></div>
+  <div id="advrw" hidden><div class="art"></div><div class="ars">카드 하나를 골라 가져가요</div><div class="arcs"></div></div>
+  <div id="fzbox" hidden><div class="fzhead"><b class="fzt" data-t="⚠ 탄 융합">⚠ 탄 융합</b><small><span id="fzsub">카드 2장을 골라 한 발로 합쳐요</span> · <kbd>1</kbd>~<kbd>5</kbd> 선택 · <kbd>Enter</kbd> 융합</small></div><div id="fzc"></div><div id="fzlab"><div class="fzslot" id="fzsA"><small>🛰 궤도</small><span class="si">?</span><b>날아가는 방식</b></div><div class="fzop">+</div><div class="fzslot" id="fzsB"><small>💥 효과</small><span class="si">?</span><b>터질 때 효과</b></div><div class="fzop" id="fzopC" hidden>+</div><div class="fzslot" id="fzsC" hidden><small>💥 효과 2</small><span class="si">?</span><b>효과 하나 더</b></div><div class="fzop">=</div><div class="fzres" id="fzres"><div class="rn">두 장을 고르면<br>결과가 보여요</div></div></div><div class="fzf"><button id="fzlater">👁 맵 보기</button><button id="fzgo" disabled>⚡ 융합</button></div></div>
+  <button id="fzchip" hidden></button>
+  <div id="tour" hidden></div>
+  <div id="aug" hidden><div id="aglow"></div>
+    <div class="ahead"><div class="ah"><span>증강 선택</span></div><div id="atm"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="15"/><circle id="aring" class="rg" cx="18" cy="18" r="15" pathLength="100"/></svg><b id="aleft"></b></div></div>
+    <div id="acards"></div><div id="await"></div>
+    <div id="aft"><div id="abot"><div id="aown"></div><div id="apl"></div></div><div id="astat"></div><button id="areroll" hidden>🎲 다시 뽑기 <b></b><kbd>R</kbd></button></div></div>
+  <div id="champ" hidden><div class="cbg"></div><div class="cspot l"></div><div class="cspot r"></div><div class="chalo"></div><div class="cring" style="--k:0"></div><div class="cring" style="--k:1"></div><div class="cring" style="--k:2"></div><div class="cdust"></div><div class="ccf"></div><div class="fws"></div><div class="cbox"><div class="cav"><span class="ccr">👑</span><div class="cio"></div></div><div class="cword"></div><div class="cline"></div><div class="cname"></div><div class="csub"></div></div><div class="cflash"></div></div>
+  <div id="victory" hidden><div class="vv"></div><div class="vr"><i style="--x:16%;--a:-15deg;--sd:2.6s"></i><i style="--x:50%;--a:0deg;--sd:3.1s"></i><i style="--x:84%;--a:15deg;--sd:2.3s"></i></div><div class="cf"></div><div class="vt"><small>VICTORY</small><b>승리</b><span class="vs"></span></div></div>
+  <div id="wclr" hidden><div class="wf"></div><div class="wd t"><i class="wdl"></i></div><div class="wd b"><i class="wdl"></i></div><div class="wsm"></div><div class="wb"></div><div class="wr" style="--d:.05s"></div><div class="wr" style="--d:.25s"></div><div class="wr" style="--d:.45s"></div><div class="ws"></div><div class="wt"><small>CLEARED</small><div class="wn"><span>WAVE</span><em></em></div><div class="wk">CLEAR</div><div class="wv"></div><div class="wg"><i></i></div><div class="wx"></div></div></div>
+  <div id="bop" hidden><div class="bpb"><div id="bpstep" hidden><span class="s1"><i>1</i>🚫 금지 단계<small>상대 탱크 막기</small></span><b>›</b><span class="s2"><i>2</i>✅ 선택 단계<small>내 탱크 고르기</small></span></div><div class="bph"><div><h3 id="bpt">🏅 SET 2 탱크 선택</h3><p id="bpp">앞 세트에서 쓴 탱크는 🔒 다시 못 써요 · 시간 안에 안 고르면 남은 탱크 중 랜덤</p></div><div class="bptm"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle id="bpring" cx="20" cy="20" r="17"/></svg><b id="bpn">15</b></div></div><div class="bpm"><div id="bpg"></div><aside id="bpsd"><div id="bpsv"></div><button id="bpok" hidden>편성 확정</button></aside></div><div class="bpf"><span id="bpme"></span><span id="bpst"></span></div></div></div>
+  <div id="supp" hidden><div class="spb">
+    <div class="sph"><span class="spi">📦</span><div><h3 id="spt">보급탄 획득!</h3><p id="spp"></p></div><button class="spx" aria-label="닫기">✕</button></div>
+    <div class="spm"><div class="spc" id="spc"></div><div class="spd"><b id="spn"></b><span id="spde"></span></div></div>
+    <div class="spf"><button id="spuse" class="use"></button><button id="splater"></button></div>
+    <div class="sps" id="spst"></div>
+  </div></div>
+  <div id="drawfx" hidden><div class="vt"><small>DRAW</small><b>무승부</b><span class="vs"></span></div></div>
+  <div id="defeat" hidden><div class="dv"></div><div class="dt"><small>TANK DESTROYED</small><b>패배</b><span></span></div></div>
+  <div id="intro" hidden><div class="half t"></div><div class="half b"></div>
+    <div class="core"><div class="ilogo"><i></i><img src="/icon-192.png?v=2" alt=""></div><div class="ttl"><b>APEX</b> FORTRESS</div>
+      <div class="iarc"><svg viewBox="0 0 400 110" aria-hidden="true"><defs><linearGradient id="igr" x1="0" x2="1"><stop offset="0" stop-color="#4dd2ff"/><stop offset=".55" stop-color="#5dffb0"/><stop offset="1" stop-color="#ffe94a"/></linearGradient></defs>
+        <path class="base" d="M28 92 Q200 -52 372 92"/><path class="prog" pathLength="1" d="M28 92 Q200 -52 372 92"/>
+        <g fill="#4dd2ff"><rect x="12" y="94" width="30" height="9" rx="3"/><rect x="19" y="87" width="14" height="8" rx="3"/><rect x="29" y="88" width="13" height="3" rx="1.5" transform="rotate(-38 30 90)"/></g>
+        <g fill="#ff4d8a"><rect x="358" y="94" width="30" height="9" rx="3"/><rect x="367" y="87" width="14" height="8" rx="3"/><rect x="357" y="88" width="13" height="3" rx="1.5" transform="rotate(38 370 90)"/></g>
+        <line x1="0" y1="104" x2="400" y2="104" stroke="rgba(93,255,176,.35)" stroke-width="1.5"/>
+        <g class="shell"><ellipse cx="0" cy="0" rx="7" ry="4.2" fill="#fff"/><ellipse cx="-9" cy="0" rx="9" ry="2.4" fill="rgba(255,233,74,.55)"/></g>
+        <g class="boom"><circle cx="372" cy="92" r="16" fill="rgba(255,210,90,.85)"/><circle cx="372" cy="92" r="26" fill="none" stroke="#ffe94a" stroke-width="3"/></g>
+      </svg></div>
+      <div class="isub"><span class="ipct"></span><span id="isub"></span></div><div class="tip" id="itip"></div></div></div>
+  <div id="tut" hidden><div id="tutr"></div>
+    <div id="tutc" hidden><div class="th"><b id="tutt"></b></div><p id="tutm"></p><div class="tb"><button id="tutk" type="button" hidden></button></div></div>
+    <button id="tutx" type="button">📖 튜토리얼 그만하기</button></div>
+  <div id="instp" role="dialog" aria-live="polite"></div>
+  <div id="fs">👆 화면을 터치하면<br>가로 전체화면으로 시작해요</div>
+</div>
+
+<script src="maps.js"></script>
+<script src="augments.js"></script>
+<script src="i18n-aug.js"></script>
+<script src="fusionskins.js"></script>
+<script src="relicicons.js"></script>
+<script src="augicons.js"></script>
+<script src="ebicons.js"></script>
+<script src="emojibadge.js"></script>
+<div id="tutp" hidden role="dialog" aria-modal="true" aria-labelledby="tutpt"><div class="tpb"><button class="x" id="tutpx" aria-label="닫기">✕</button><h4 id="tutpt"></h4><div id="tutpbody"></div><div class="tpbtn" id="tutpbtn"></div></div></div>
+
+
+<div id="reco" hidden role="alert"><div class="rb"><div class="sp"></div><b>연결이 잠깐 끊겼어요</b><span id="recot">다시 연결하는 중...</span><small>자리는 그대로 맡아 두고 있어요</small><button id="recox">나가기</button></div></div>
+
+
+<div id="setp" hidden role="dialog" aria-modal="true" aria-labelledby="sett">
+  <div class="sp">
+    <button class="x" id="setx" aria-label="닫기">✕</button>
+    <h4 id="sett">⚙️ 설정</h4>
+    
+    <section>
+      <h5>🔊 사운드</h5>
+      <div class="row"><div><b>효과음</b><small>포탄 발사 · 폭발 · 승리 팡파레 · M 키로도 켜고 꺼요</small></div><button id="fxon" class="tg" role="switch" aria-checked="true"><i></i><b>켜짐</b></button></div>
+      <div class="row vol"><div><b>효과음 크기</b><small>손을 떼면 바뀐 크기로 한 번 들려줘요</small></div><span id="fxv">80%</span></div>
+      <div class="sl"><span aria-hidden="true">🔈</span><input id="fxvol" type="range" min="0" max="100" step="5" value="80" aria-label="효과음 크기"><span aria-hidden="true">🔊</span></div>
+      <button id="fxtest" class="ts">▶ 시험 발사 듣기</button>
+    </section>
+    <section id="bgmsec">
+      <h5>🎵 배경음악</h5>
+      <div class="row"><div><b>BGM</b><small>로비 · 선택 화면 · 전투(위기 때 긴박하게) · 승리/패배</small></div><button id="bgon" class="tg" role="switch" aria-checked="true"><i></i><b>켜짐</b></button></div>
+      <div class="row vol"><div><b>BGM 크기</b><small>효과음보다 작게 깔리는 게 기본이에요</small></div><span id="bgv">60%</span></div>
+      <div class="sl"><span aria-hidden="true">🔈</span><input id="bgvol" type="range" min="0" max="100" step="5" value="60" aria-label="BGM 크기"><span aria-hidden="true">🔊</span></div>
+    </section>
+    <section id="hudsec">
+      <h5>🎮 조작 배치</h5>
+      <div class="row"><div><b>조이스틱</b><small>이동과 조준의 좌우 위치</small></div></div>
+      <div class="abtns" data-hud="swap"><button type="button" data-v="0">이동 ◀ ▶ 조준</button><button type="button" data-v="1">조준 ◀ ▶ 이동</button></div>
+      <div class="row"><div><b>궁극기 버튼</b><small>난전의 필살기 버튼 위치</small></div></div>
+      <div class="abtns" data-hud="ult"><button type="button" data-v="auto">기본</button><button type="button" data-v="fire">발사 위</button><button type="button" data-v="move">이동 옆</button><button type="button" data-v="center">가운데</button></div>
+      <div class="row"><div><b>직접 옮기기</b><small>이동·조준 조이스틱, 발사, 궁극기 버튼을 손가락으로 끌어서 원하는 자리에 놓아요</small></div></div>
+      <div class="abtns"><button type="button" id="hudedit">✋ 화면에서 직접 옮기기</button><button type="button" id="hudreset">↺ 위치 되돌리기</button></div>
+    </section>
+    <p class="note">설정은 이 기기에 저장돼요. 휴대폰은 무음 모드를 꺼야 소리가 나요.</p>
+    <p class="note" id="adiag"></p>
+    <button id="setok" class="ok">확인</button>
+  </div>
+</div>
+<script>
+// iOS 사파리는 user-scalable=no 를 무시해서 직접 막아요: 핀치 확대 · 더블탭 확대
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+(() => {   // 더블탭 확대만 막아요: 같은 자리를 빠르게 두 번 누를 때만 · 버튼 · 카드 같은 눌러야 하는 것들은 연달아 눌러도 그대로 눌려요 (예전엔 350ms 안에 다른 걸 누르면 클릭이 먹혔어요)
+  let lt = 0, lx = -99, ly = -99;
+  document.addEventListener('touchend', e => {
+    const n = Date.now(), t = e.changedTouches && e.changedTouches[0], x = t ? t.clientX : 0, y = t ? t.clientY : 0;
+    const same = Math.hypot(x - lx, y - ly) < 30, tg = e.target && e.target.closest;
+    if (n - lt < 350 && same && !(tg && e.target.closest('input,textarea,select,button,a,label,[onclick],.tk,.acard,.nc'))) e.preventDefault();
+    lt = n; lx = x; ly = y;
+  }, { passive: false });
+})();
+document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+</script>
+<script src="game.js"></script>
+<script src="i18n-tank.js"></script>
+<script src="i18n.js"></script>
+</body>
+</html>
