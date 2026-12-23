@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Apex Fortress">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<title>Apex Fortress</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;overscroll-behavior:none;touch-action:none}
+#safe{position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);pointer-events:none}
+#view{position:fixed;left:0;top:0;border:0;display:block;transform-origin:0 0;background:#000}
+</style>
+</head>
+<body>
+<div id="safe"></div>
+<iframe id="view" title="Apex Fortress" allow="fullscreen; autoplay; clipboard-write; screen-wake-lock" allowfullscreen></iframe>
+<script>
+// 📱 휴대폰 전용 틀: 게임을 '진짜 가로 화면'인 iframe 안에서 돌려요. 세로로 들면 틀만 90° 눕혀요.
+// 그래서 게임 안의 CSS(vw · vh · @media)와 팝업이 전부 가로 화면 기준으로 계산돼요. 폰을 돌려도 게임은 새로고침되지 않아요.
+(function () {
+  var view = document.getElementById('view'), safe = document.getElementById('safe'), lastW = 0;
+  function typing() {
+    try { var a = view.contentDocument.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName); } catch (e) { return false; }
+  }
+  function fit() {
+    var r = safe.getBoundingClientRect();
+    if (lastW === r.width && typing()) return;   // 키보드가 올라와 높이만 줄어든 건 무시해요 (입력 중에 화면이 뒤집히지 않게)
+    lastW = r.width;
+    var rot = r.height > r.width;
+    view.style.width = (rot ? r.height : r.width) + 'px';
+    view.style.height = (rot ? r.width : r.height) + 'px';
+    view.style.left = r.left + 'px'; view.style.top = r.top + 'px';
+    view.style.transform = rot ? 'translate(' + r.width + 'px,0) rotate(90deg)' : 'none';
+    scrollTo(0, 0);
+  }
+  function later() { fit(); setTimeout(fit, 150); setTimeout(fit, 500); }
+  addEventListener('resize', later);
+  addEventListener('orientationchange', later);
+  if (window.visualViewport) visualViewport.addEventListener('resize', later);
+  fit();
+  view.src = '/' + location.search + location.hash;
+  view.addEventListener('load', function () { view.contentWindow.focus(); });
+})();
+</script>
+</body>
+</html>

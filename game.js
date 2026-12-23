@@ -810,9 +810,11 @@ function ui() {
 }
 
 // ---------- 가로 전체화면 ----------
-const rootEl = document.documentElement;
+// 📱 가로 틀(wide.html) 안에서는 전체화면을 바깥 문서에 요청해요 (틀 자체를 전체화면으로 만들면 90° 회전이 풀려요)
+const topWin = (() => { try { return window.top.document && window.top; } catch (e) { return window; } })(), topDoc = topWin.document;
+const rootEl = topDoc.documentElement;
 const fsOK = !!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen);
-const inFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const inFS = () => !!(topDoc.fullscreenElement || topDoc.webkitFullscreenElement);
 async function enterFS() {
   try { if (!inFS() && fsOK) await (rootEl.requestFullscreen || rootEl.webkitRequestFullscreen).call(rootEl); } catch (e) {}
   try { await screen.orientation.lock('landscape'); } catch (e) {}
@@ -820,13 +822,13 @@ async function enterFS() {
 }
 function exitFS() {
   try { screen.orientation.unlock(); } catch (e) {}
-  try { if (inFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+  try { if (inFS()) (topDoc.exitFullscreen || topDoc.webkitExitFullscreen).call(topDoc); } catch (e) {}
 }
 function showFsPrompt() { $('fs').style.display = fsOK && !inFS() && !$('game').hidden ? 'flex' : 'none'; }
 $('fs').onclick = () => { enterFS(); $('fs').style.display = 'none'; };
 function onFsChange() { layout(); if (!$('game').hidden) showFsPrompt(); }
-document.addEventListener('fullscreenchange', onFsChange);
-document.addEventListener('webkitfullscreenchange', onFsChange);
+topDoc.addEventListener('fullscreenchange', onFsChange);
+topDoc.addEventListener('webkitfullscreenchange', onFsChange);
 
 // 접속하자마자 전체화면: 브라우저는 사용자 입력 없이는 전체화면을 허용하지 않아서,
 // 화면을 처음 터치/클릭하거나 키를 누르는 순간 한 번만 전환해요. (Esc로 나가도 다시 강제하지 않아요)
@@ -858,7 +860,7 @@ function showInstHint() {
   $('instx').onclick = () => { el.style.display = 'none'; try { localStorage.setItem('instHintSeen', '1'); } catch (e) {} };
   const go = $('instgo'); if (go) go.onclick = async () => { try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; el.style.display = 'none'; };
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; setTimeout(showInstHint, 1500); });
+topWin.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; setTimeout(showInstHint, 1500); });
 addEventListener('appinstalled', () => { const el = $('instp'); if (el) el.style.display = 'none'; });
 setTimeout(showInstHint, 2500);
 if (matchMedia('(display-mode: fullscreen)').addEventListener) matchMedia('(display-mode: fullscreen)').addEventListener('change', () => refitAll());
@@ -1428,6 +1430,13 @@ function fzLab() {
     ${syn.map(x => `<li class="x">✨ ${x}</li>`).join('')}</ul>`;
 }
 let fzSel = [], fzKey = null, fzReopen = false, fzHide = false;
+function fitFz() {   // 📱 탄 융합 창이 화면보다 크면 통째로 줄여서 안에 담아요
+  const b = $('fzbox'); if (b.hidden) return;
+  b.style.cssText = '';
+  const c = [...b.children], need = Math.max(...c.map(x => x.offsetTop + x.offsetHeight)) - Math.min(...c.map(x => x.offsetTop)) + 24;   // 24 = 고른 카드가 떠오르는 높이 + 여백
+  const k = Math.min(1, b.clientHeight / need);
+  if (k < 1) b.style.cssText = `right:auto;bottom:auto;width:${100 / k}%;height:${100 / k}%;transform:scale(${k});transform-origin:0 0`;
+}
 function fzUi() {
   if ($('fzbox').classList.contains('fusing')) return;   // 융합 연출 중에는 그대로
   const box = $('fzbox'), chip = $('fzchip'), f = st.mode === 'glitch' && st.fz && st.fz.offer ? st.fz : null;
@@ -1449,6 +1458,7 @@ function fzUi() {
     $('fzgo').disabled = fzSel.length < 2;
     fzLab();
   }
+  if (show) fitFz();
   const need = mineT && !f.pick && fzHide && !show, pk = live && f.pick;
   chip.hidden = !(pk || need) || show || !$('aug').hidden;
   chip.classList.toggle('need', !!need);
@@ -7189,7 +7199,7 @@ function fitOv(ov) {   // 작은 화면(핸드폰 가로)에서 팝업이 잘리
 }
 function setVh() { const h = (window.visualViewport && visualViewport.height) || innerHeight; document.documentElement.style.setProperty('--vh', (Math.min(h, innerHeight) / 100) + 'px'); }
 setVh();
-function refitAll() { setVh(); fitLobby(); try { layout(); } catch (e) {} ['tutp'].forEach(id => fitOv($(id))); }
+function refitAll() { setVh(); fitLobby(); try { layout(); } catch (e) {} ['tutp'].forEach(id => fitOv($(id))); try { fitFz(); } catch (e) {} }
 // 아이폰은 화면을 돌린 직후 크기 값이 늦게 바뀌어서, 조금 뒤에 몇 번 더 맞춰요
 const refitSoon = () => [60, 250, 600, 1200].forEach(t => setTimeout(refitAll, t));
 addEventListener('resize', refitSoon); addEventListener('orientationchange', refitSoon);

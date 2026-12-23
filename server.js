@@ -12,9 +12,9 @@ const SESSIONS = new Map();   // 토큰 → 임시 ID
 const cleanText = (v, max = 8) => Array.from(String(v == null ? '' : v).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ufe00-\ufe0e\ufeff\uffa0\ufff9-\ufffb]/g, '').replace(/\s+/g, ' ').trim()).slice(0, max).join('');
 const app = express();
 app.disable('x-powered-by');
-// 보안 헤더: 화면(index.html)이 스크립트·스타일을 안에 직접 넣어 쓰니 'unsafe-inline' 은 필요해요. 그 대신 다른 곳에서 스크립트를 불러오거나, 다른 사이트가 이 화면을 iframe 에 넣는 건 막아요.
+// 보안 헤더: 화면(index.html)이 스크립트·스타일을 안에 직접 넣어 쓰니 'unsafe-inline' 은 필요해요. 그 대신 다른 곳에서 스크립트를 불러오거나, 다른 사이트가 이 화면을 iframe 에 넣는 건 막아요 (우리 사이트의 wide.html 만 허용).
 const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob:", "media-src 'self' data: blob:", "connect-src 'self' ws: wss:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join('; ');
+  "img-src 'self' data: blob:", "media-src 'self' data: blob:", "connect-src 'self' ws: wss:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'self'"].join('; ');
 // HTTPS: 프록시가 'http 로 들어왔다'고 알려 주면 https 로 돌려보내요 (토큰 · 비밀번호가 암호화 없이 오가지 않게). 내 컴퓨터(localhost)는 그대로 http 예요. FORCE_HTTPS=off 로 끌 수 있어요.
 const isLocalHost = h => /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0)(:\d+)?$/i.test(String(h || ''));
 const FORCE_HTTPS = String(process.env.FORCE_HTTPS || '').toLowerCase() !== 'off';
@@ -27,18 +27,18 @@ app.use((req, res, next) => {
   next();
 });
 app.use((req, res, next) => {
-  res.set({ 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' });
+  res.set({ 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' });
   next();
 });
 // 밖으로 내보내는 파일은 화면이 실제로 쓰는 것만 (서버 코드 · 계정 저장 파일 · package.json 등은 절대 내보내지 않아요)
-const PUBLIC_FILES = { '/': 'index.html', '/font-title-kr.woff2': 'font-title-kr.woff2', '/font-title-latin.woff2': 'font-title-latin.woff2', '/font-tech.woff2': 'font-tech.woff2', '/index.html': 'index.html', '/maps.js': 'maps.js', '/augments.js': 'augments.js', '/fusionskins.js': 'fusionskins.js', '/relicicons.js': 'relicicons.js', '/augicons.js': 'augicons.js', '/ebicons.js': 'ebicons.js', '/emojibadge.js': 'emojibadge.js', '/game.js': 'game.js', '/style.css': 'style.css',
+const PUBLIC_FILES = { '/': 'index.html', '/font-title-kr.woff2': 'font-title-kr.woff2', '/font-title-latin.woff2': 'font-title-latin.woff2', '/font-tech.woff2': 'font-tech.woff2', '/index.html': 'index.html', '/wide.html': 'wide.html', '/maps.js': 'maps.js', '/augments.js': 'augments.js', '/fusionskins.js': 'fusionskins.js', '/relicicons.js': 'relicicons.js', '/augicons.js': 'augicons.js', '/ebicons.js': 'ebicons.js', '/emojibadge.js': 'emojibadge.js', '/game.js': 'game.js', '/style.css': 'style.css',
   '/manifest.webmanifest': 'manifest.webmanifest', '/sw.js': 'sw.js', '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/apple-touch-icon.png': 'apple-touch-icon.png' };   // 앱으로 설치(전체화면)에 필요한 파일들
 const PUBLIC_TYPES = { '/font-title-kr.woff2': 'font/woff2', '/font-title-latin.woff2': 'font/woff2', '/font-tech.woff2': 'font/woff2', '/fusionskins.js': 'application/javascript; charset=utf-8', '/style.css': 'text/css; charset=utf-8', '/game.js': 'application/javascript; charset=utf-8', '/manifest.webmanifest': 'application/manifest+json; charset=utf-8', '/sw.js': 'application/javascript; charset=utf-8' };
 // 글자 파일(화면 · 스크립트 · 스타일)은 시작할 때 한 번 압축해 두고(brotli / gzip), 브라우저가 지원하면 그걸 보내요: 약 1MB 가 200KB 안쪽으로 줄어서 처음 열 때와 모바일에서 훨씬 빨라요.
 // 'no-cache' + ETag: 열 때마다 "바뀌었나요?"만 물어보고, 그대로면 304(본문 없음)로 끝나요. 새로 배포하면 바로 새 버전이 돌아서 서버와 안 맞는 옛 화면이 남지 않아요.
 const FEST = true;   // 🎪 축제 모드: 접속하면 챌린지 리그만 (false 로 바꾸면 원래대로 · game.js 의 FEST 도 같이)
 const zlib = require('zlib'), fsx = require('fs'), cryptoX = require('crypto'), MIN = require('./minify'), MINIFY = process.env.MINIFY !== '0';   // MINIFY=0 이면 원본 그대로 보내요 (디버깅용)
-const TEXT_FILES = new Set(['index.html', 'game.js', 'style.css', 'maps.js', 'augments.js', 'fusionskins.js', 'relicicons.js', 'augicons.js', 'ebicons.js', 'emojibadge.js', 'manifest.webmanifest']);
+const TEXT_FILES = new Set(['index.html', 'wide.html', 'game.js', 'style.css', 'maps.js', 'augments.js', 'fusionskins.js', 'relicicons.js', 'augicons.js', 'ebicons.js', 'emojibadge.js', 'manifest.webmanifest']);
 const packed = new Map();
 function packFile(f) {
   let p = packed.get(f); const st = fsx.statSync(path.join(__dirname, f));
