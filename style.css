@@ -4410,10 +4410,3 @@ body.fest :is(#festedit, .festhofbtn) { font-family: LgTitle, 'Black Han Sans', 
 @keyframes drawshake{0%{translate:0}12%{translate:-9px}28%{translate:7px}44%{translate:-5px}60%{translate:3px}76%{translate:-2px}88%{translate:1px}100%{translate:0}}
 #drawfx .vs{display:block;font-size:clamp(13px,calc(3 * var(--vh,1vh)),20px);color:#8b8e94}
 @keyframes drawin{from{opacity:0}to{opacity:1}}
-
-/* 아이폰 화면 수정: 순위·점수 줄바꿈, 전투 체력창 이름 잘림 */
-#lgvs .plate>span{grid-template-columns:repeat(2,minmax(0,1fr))}
-#lgvs .plate>span>i{letter-spacing:.08em;gap:5px;min-width:0;white-space:nowrap}
-#lgvs .plate>span b{white-space:nowrap;flex:none}
-.hpcol .hc .hn em::before{content:none}
-.hpcol .hc .hn b{letter-spacing:-.04em}

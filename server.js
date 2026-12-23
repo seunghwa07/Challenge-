@@ -31,14 +31,14 @@ app.use((req, res, next) => {
   next();
 });
 // 밖으로 내보내는 파일은 화면이 실제로 쓰는 것만 (서버 코드 · 계정 저장 파일 · package.json 등은 절대 내보내지 않아요)
-const PUBLIC_FILES = { '/i18n-tank.js': 'i18n-tank.js', '/i18n-aug.js': 'i18n-aug.js', '/i18n.js': 'i18n.js', '/': 'index.html', '/font-title-kr.woff2': 'font-title-kr.woff2', '/font-title-latin.woff2': 'font-title-latin.woff2', '/font-tech.woff2': 'font-tech.woff2', '/index.html': 'index.html', '/maps.js': 'maps.js', '/augments.js': 'augments.js', '/fusionskins.js': 'fusionskins.js', '/relicicons.js': 'relicicons.js', '/augicons.js': 'augicons.js', '/ebicons.js': 'ebicons.js', '/emojibadge.js': 'emojibadge.js', '/game.js': 'game.js', '/style.css': 'style.css',
+const PUBLIC_FILES = { '/': 'index.html', '/font-title-kr.woff2': 'font-title-kr.woff2', '/font-title-latin.woff2': 'font-title-latin.woff2', '/font-tech.woff2': 'font-tech.woff2', '/index.html': 'index.html', '/maps.js': 'maps.js', '/augments.js': 'augments.js', '/fusionskins.js': 'fusionskins.js', '/relicicons.js': 'relicicons.js', '/augicons.js': 'augicons.js', '/ebicons.js': 'ebicons.js', '/emojibadge.js': 'emojibadge.js', '/game.js': 'game.js', '/style.css': 'style.css',
   '/manifest.webmanifest': 'manifest.webmanifest', '/sw.js': 'sw.js', '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/apple-touch-icon.png': 'apple-touch-icon.png' };   // 앱으로 설치(전체화면)에 필요한 파일들
-const PUBLIC_TYPES = { '/i18n-tank.js': 'application/javascript; charset=utf-8', '/i18n-aug.js': 'application/javascript; charset=utf-8', '/i18n.js': 'application/javascript; charset=utf-8', '/font-title-kr.woff2': 'font/woff2', '/font-title-latin.woff2': 'font/woff2', '/font-tech.woff2': 'font/woff2', '/fusionskins.js': 'application/javascript; charset=utf-8', '/style.css': 'text/css; charset=utf-8', '/game.js': 'application/javascript; charset=utf-8', '/manifest.webmanifest': 'application/manifest+json; charset=utf-8', '/sw.js': 'application/javascript; charset=utf-8' };
+const PUBLIC_TYPES = { '/font-title-kr.woff2': 'font/woff2', '/font-title-latin.woff2': 'font/woff2', '/font-tech.woff2': 'font/woff2', '/fusionskins.js': 'application/javascript; charset=utf-8', '/style.css': 'text/css; charset=utf-8', '/game.js': 'application/javascript; charset=utf-8', '/manifest.webmanifest': 'application/manifest+json; charset=utf-8', '/sw.js': 'application/javascript; charset=utf-8' };
 // 글자 파일(화면 · 스크립트 · 스타일)은 시작할 때 한 번 압축해 두고(brotli / gzip), 브라우저가 지원하면 그걸 보내요: 약 1MB 가 200KB 안쪽으로 줄어서 처음 열 때와 모바일에서 훨씬 빨라요.
 // 'no-cache' + ETag: 열 때마다 "바뀌었나요?"만 물어보고, 그대로면 304(본문 없음)로 끝나요. 새로 배포하면 바로 새 버전이 돌아서 서버와 안 맞는 옛 화면이 남지 않아요.
 const FEST = true;   // 🎪 축제 모드: 접속하면 챌린지 리그만 (false 로 바꾸면 원래대로 · game.js 의 FEST 도 같이)
 const zlib = require('zlib'), fsx = require('fs'), cryptoX = require('crypto'), MIN = require('./minify'), MINIFY = process.env.MINIFY !== '0';   // MINIFY=0 이면 원본 그대로 보내요 (디버깅용)
-const TEXT_FILES = new Set(['i18n-tank.js', 'i18n-aug.js', 'i18n.js', 'index.html', 'game.js', 'style.css', 'maps.js', 'augments.js', 'fusionskins.js', 'relicicons.js', 'augicons.js', 'ebicons.js', 'emojibadge.js', 'manifest.webmanifest']);
+const TEXT_FILES = new Set(['index.html', 'game.js', 'style.css', 'maps.js', 'augments.js', 'fusionskins.js', 'relicicons.js', 'augicons.js', 'ebicons.js', 'emojibadge.js', 'manifest.webmanifest']);
 const packed = new Map();
 function packFile(f) {
   let p = packed.get(f); const st = fsx.statSync(path.join(__dirname, f));
