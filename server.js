@@ -2662,10 +2662,10 @@ function dropFromGame(r, i) {   // 게임 중에 나간 플레이어: 쓰러진 
   toRoom(r, snapshot(r)); BOT.turn(r, g);
   return false;
 }
-// ===== ⚡ 챌린지 리그: 최대 10명 · 5라운드 · 라운드마다 새 상대와 1:1 (경기 하나 = 두 자리만 쓰는 작은 방) =====
+// ===== ⚡ 챌린지 리그: 최대 10명 · 3라운드 · 라운드마다 새 상대와 1:1 (경기 하나 = 두 자리만 쓰는 작은 방) =====
 const LG_TEAM_CHANCE = .3;   // 팀전 라운드가 아닌 종목도 가끔 2:2 팀전으로 열려요 (4명 이상일 때)
 const LG_MODES = ['team', 'glitch', 'laser', 'bomb', 'chaos', 'disaster', 'cosmic'], LG_MAX = 10, LG_END_MS = 4500, LG_BOARD_MS = 14000, LG_VS_MS = 9500;
-const LG_ROUNDS = 5;   // 한 리그의 라운드 수 (종목 LG_MODES 중에서 겹치지 않게 뽑아요)
+const LG_ROUNDS = 3;   // 한 리그의 라운드 수 (종목 LG_MODES 중에서 겹치지 않게 뽑아요)
 const LG_WIN = 5, LG_LOSE = 2, LG_DRAW = 3;   // 1:1 · 팀전 점수 (무승부와 부전승은 3점)
 // ⏳ 챌린지 리그 라운드 제한: 이 라운드까지 승부가 안 나면 무승부 (1라운드 = 살아 있는 모두가 한 번씩 쏘기 · 숫자만 바꾸면 돼요)
 const LG_TURN_LIMIT = { ffa: 10, team: 10, glitch: 8, laser: 10, bomb: 15, chaos: 10, disaster: 10, cosmic: 10 };
@@ -2684,7 +2684,7 @@ function lgLimitTick(r, g) {   // 새 라운드가 시작될 때 확인 · true 
   if (now > max - LG_WARN) toRoom(r, { type: 'note', msg: now === max ? `⏳ 마지막 ${max}라운드! 승부가 안 나면 무승부` : `⏳ ${now}/${max} 라운드` });
   return false;
 }
-const LG_X2_ROUNDS = 2;   // 마지막 이 라운드 수만큼은 점수 2배
+const LG_X2_ROUNDS = 1;   // 마지막 이 라운드 수만큼은 점수 2배
 const lgMul = () => (lg.round >= LG_ROUNDS - LG_X2_ROUNDS ? 2 : 1);
 const LG_GROUP_MAX = 5, LG_GROUP_PTS = [5, 4, 3, 2, 2];   // 💣 폭탄 돌리기: 최대 5명이 한 판 · 순위대로 점수
 let lg = { ps: [], round: -1, live: new Set() };
@@ -2692,7 +2692,7 @@ let lg = { ps: [], round: -1, live: new Set() };
 const CHAMP_FILE = require('path').join(__dirname, 'champions.json'), CHAMP_MAX = 200;
 let champs = [];
 try { const a = JSON.parse(require('fs').readFileSync(CHAMP_FILE, 'utf8')); if (Array.isArray(a)) champs = a; } catch (e) { if (e.code !== 'ENOENT') console.error('champions.json 읽기 실패', e.message); }
-function saveChamps() {   // 5라운드를 끝까지 치른 리그만 기록해요 (동점이면 함께 우승)
+function saveChamps() {   // 3라운드를 끝까지 치른 리그만 기록해요 (동점이면 함께 우승)
   const here = lg.ps.filter(p => p.ws);
   if (lg.round < LG_ROUNDS - 1 || !here.length) return;
   const best = here.reduce((a, b) => (b.pts - a.pts || (b.tb || 0) - (a.tb || 0)) > 0 ? b : a);
@@ -2792,7 +2792,7 @@ function lgBoard() {
 function lgRound() {   // ① 새 대진을 보여주는 화면 → ② LG_VS_MS 뒤에 경기 시작
   lg.round++; lg.gain = lg.ps.map(() => 0); lg.live.clear(); lg.matches = []; lg.added = false;
   if (lg.round === 0) {
-    lg.modes = lgShuffle(LG_MODES).slice(0, LG_ROUNDS);   // 🎲 리그마다 종목 7개 중 5개를 겹치지 않게 뽑아요
+    lg.modes = lgShuffle(LG_MODES).slice(0, LG_ROUNDS);   // 🎲 리그마다 종목 7개 중 3개를 겹치지 않게 뽑아요
     lg.teamRound = lgShuffle(lg.modes.map((x, i) => (x === 'bomb' ? -1 : i)).filter(i => i >= 0))[0];   // 🤝 이 라운드는 꼭 팀전 (어떤 종목이든 · 4명 이상일 때)
   }
   const now = lg, ffa = lg.modes[lg.round] === 'bomb', pairs = ffa ? [] : lgPairs(lg.ps.length, lg.round);

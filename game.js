@@ -536,7 +536,7 @@ function renderRoom() {
   else if (solo && st.wave) { const wb = Math.max(st.waveBest | 0, +ls.get('waveBest') || 0); $('ptitle').textContent = '🌊 웨이브 서바이벌'; $('pcount').textContent = wb ? `최고 ${wb}웨이브` : '';
     $('psub').textContent = '🌊 AI를 모두 쓰러뜨리면 다음 웨이브예요 · AI는 체력이 약해서 한두 방이면 쓰러져요 · 🌊 웨이브 전용 증강도 나와요 · 순서 정하기는 첫 웨이브에서만 해요 (선공/후공이 끝까지 유지돼요) · 웨이브를 클리어할 때마다 증강을 하나 고르고 체력을 조금 회복해요 · 체력바 두 칸(절반)이 깎일 때마다 증강을 하나 더 골라요 · 3웨이브마다 AI가 한 명씩 늘고, 2웨이브마다 더 강해져요 (최대 5명) · 내 탱크가 파괴되면 끝'; }
   if (league) {   // ⚡ 챌린지 리그: 모드는 라운드마다 자동으로 정해져요
-    const b = $('mbtn'); b.querySelector('.mi').textContent = '⚡'; b.querySelector('.mt b').textContent = '챌린지 리그'; b.querySelector('.mt em').textContent = '5라운드 · 종목 랜덤';
+    const b = $('mbtn'); b.querySelector('.mi').textContent = '⚡'; b.querySelector('.mt b').textContent = '챌린지 리그'; b.querySelector('.mt em').textContent = '3라운드 · 종목 랜덤';
     b.style.setProperty('--c', '#ffe94a'); b.classList.add('lock'); $('mpop').hidden = true;
     $('psub').textContent = '⚡ 라운드마다 새 상대와 1:1 · 팀전 · 고른 탱크와 맵으로 싸워요 (탱크 · 맵이 정해진 종목은 제외)';
   }
@@ -8191,7 +8191,7 @@ function lgPaint() {
     return `<div class="mt${x.id === lgWatching ? ' cur' : ''}"><div class="sides${x.sides.length > 2 ? ' many' : ''}">${x.sides.map(side).join(x.sides.length > 2 ? '' : '<i>VS</i>')}</div><footer>${act}</footer></div>`;
   }).join('') + (mine ? '<p>내 경기가 끝나면 다른 경기를 관전할 수 있어요</p>' : '') : '<p>진행 중인 경기가 없어요</p>';
   const pips = d.tie ? '' : `<div class="pips">${Array.from({ length: d.total }, (_, i) => `<s class="${i + 1 < d.round ? 'done' : i + 1 === d.round ? 'now' : ''}${i >= d.total - 2 ? ' x2' : ''}"></s>`).join('')}</div>`;
-  const title = d.tie ? '순위 결정전' : `${d.round}/${d.total} 라운드 · ${LG_MODE_NAME[d.mode] || d.mode}${d.round > d.total - 2 ? ' · 점수 2배' : ''}`;
+  const title = d.tie ? '순위 결정전' : `${d.round}/${d.total} 라운드 · ${LG_MODE_NAME[d.mode] || d.mode}${d.round > d.total - 1 ? ' · 점수 2배' : ''}`;
   const html = `<div class="tp"><button type="button" class="x" aria-label="닫기">✕</button><h4>리그 점수판</h4><div class="sub">${title}</div>${pips}
     <nav>${[['rank', '순위'], ['games', '경기 · 관전']].map(([k, n]) => `<button type="button" data-t="${k}" class="${lgTab === k ? 'on' : ''}">${n}</button>`).join('')}</nav>
     <div class="body">${lgTab === 'rank' ? table : games}</div></div>`;
@@ -8322,7 +8322,7 @@ function showLgVs(v) {
   }
   if (v.tie) box.firstChild.style.animation = `lgFade .4s ${M.hit}s both`;
   const sub = el('b', v.tie ? 'FINAL MATCH' : `${String(v.mode).toUpperCase()} MODE`, box); sub.style.animationDelay = (M.hit + .25) + 's';
-  const x2 = v.x2 ? el('p', '점수 2배 라운드', box) : null; if (x2) { x2.className = 'x2'; x2.style.animationDelay = (M.hit + .55) + 's'; }   // 🔥 마지막 2라운드: 모드 이름 아래에 알려줘요
+  const x2 = v.x2 ? el('p', '점수 2배 라운드', box) : null; if (x2) { x2.className = 'x2'; x2.style.animationDelay = (M.hit + .55) + 's'; }   // 🔥 마지막 라운드: 모드 이름 아래에 알려줘요
   if (tieRow) box.appendChild(tieRow);   // 명패는 제목 아래에
   const g = cv.getContext('2d'), t0 = performance.now(), clamp = u => Math.max(0, Math.min(1, u)), ease = u => 1 - Math.pow(1 - clamp(u), 3), rnd = n => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
   const rgb = (hex, a) => rgba(hex, a), glowAt = (x, y, r, col, a) => lgGlow(g, x, y, r, col, a);
